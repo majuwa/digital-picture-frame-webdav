@@ -33,7 +33,7 @@ digital-frame = "digital_frame.main:main"
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
-    "pytest-mock>=3.12",
+    "pytest-mock>=3.17.0",
     "ruff>=0.17.8",
 ]
 
