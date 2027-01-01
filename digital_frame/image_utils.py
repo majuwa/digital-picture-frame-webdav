@@ -1,4 +1,5 @@
 import math
+from typing import IO
 
 import pygame
 from PIL import Image, ImageOps
@@ -9,27 +10,31 @@ TRANSPARENCY_BACKGROUND = (128, 128, 128)
 EXIF_ORIENTATION = 0x0112
 
 
-def load_image_with_orientation(source, screen_size):
+def load_image_with_orientation(
+    source: str | IO[bytes], screen_size: tuple[int, int]
+) -> pygame.Surface:
     """Loads an image (from a file path or file-like object), corrects EXIF orientation.
 
     Images larger than the screen are reduced while loading to save memory.
     """
-    with Image.open(source) as img:
+    with Image.open(source) as original:
         bx, by = screen_size
         # Orientations 5 to 8 rotate by 90 degrees, which happens after scaling
-        if img.getexif().get(EXIF_ORIENTATION) in (5, 6, 7, 8):
+        if original.getexif().get(EXIF_ORIENTATION) in (5, 6, 7, 8):
             bx, by = by, bx
-        scale = min(bx / img.width, by / img.height, 1)
+        scale = min(bx / original.width, by / original.height, 1)
         # Lets the JPEG decoder skip pixels, never going below the requested size
-        img.draft("RGB", (math.ceil(img.width * scale), math.ceil(img.height * scale)))
-        img = _to_resizable(img)
+        original.draft(
+            "RGB", (math.ceil(original.width * scale), math.ceil(original.height * scale))
+        )
+        img = _to_resizable(original)
         img.thumbnail((bx, by))
         img = ImageOps.exif_transpose(img)
         img = _to_rgb(img)
-        return pygame.image.fromstring(img.tobytes(), img.size, img.mode)
+        return pygame.image.fromstring(img.tobytes(), img.size, "RGB")
 
 
-def _to_resizable(img):
+def _to_resizable(img: Image.Image) -> Image.Image:
     """Converts modes which cannot be resized smoothly or would be clipped."""
     if img.mode.startswith("I"):
         # 16 bit greyscale: scale to 8 bits, a plain conversion would clip
@@ -40,7 +45,7 @@ def _to_resizable(img):
     return img.convert("RGBA" if img.has_transparency_data else "RGB")
 
 
-def _to_rgb(img):
+def _to_rgb(img: Image.Image) -> Image.Image:
     if img.mode in ("RGBA", "LA"):
         img = img.convert("RGBA")
         background = Image.new("RGBA", img.size, TRANSPARENCY_BACKGROUND)
@@ -48,7 +53,7 @@ def _to_rgb(img):
     return img.convert("RGB")
 
 
-def aspect_scale(img, bx, by):
+def aspect_scale(img: pygame.Surface, bx: int, by: int) -> pygame.Surface:
     ix, iy = img.get_size()
     if ix > iy:
         scale_factor = bx / float(ix)
@@ -72,7 +77,7 @@ def aspect_scale(img, bx, by):
     return pygame.transform.scale(img, (max(1, int(sx)), max(1, int(sy))))
 
 
-def is_image_file(filename):
+def is_image_file(filename: str) -> bool:
     return (
         not filename.startswith(".")
         and "." in filename

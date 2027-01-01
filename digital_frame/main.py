@@ -1,5 +1,6 @@
 import sys
 import time
+from typing import Any
 from urllib.parse import urlsplit
 
 import pygame
@@ -13,12 +14,12 @@ from digital_frame.display import (
     show_message,
     wait,
 )
-from digital_frame.sources import WebDavSource, create_source
+from digital_frame.sources import ImageSource, WebDavSource, create_source
 
 RETRY_DELAY = 5
 
 
-def check_online_address(address):
+def check_online_address(address: object) -> str | None:
     """Returns an error message if the address is not a usable URL, else None."""
     if isinstance(address, str):
         parts = urlsplit(address)
@@ -30,7 +31,9 @@ def check_online_address(address):
     )
 
 
-def run_slideshow(screen, font, options, source):
+def run_slideshow(
+    screen: pygame.Surface, font: pygame.font.Font, options: dict[str, Any], source: ImageSource
+) -> None:
     """Shows the images of the source over and over until QuitRequested is raised."""
     while True:
         try:
@@ -51,7 +54,7 @@ def run_slideshow(screen, font, options, source):
             wait(RETRY_DELAY)
 
 
-def main():
+def main() -> None:
     config_file_path = sys.argv[1] if len(sys.argv) > 1 else "config.json"
     options = load_config(config_file_path)
     if options is None:

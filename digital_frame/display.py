@@ -1,4 +1,5 @@
 import time
+from typing import IO, Any
 from urllib import request
 from urllib.error import HTTPError
 
@@ -19,13 +20,13 @@ class QuitRequested(BaseException):
     """
 
 
-def check_quit():
+def check_quit() -> None:
     """Processes pending events and raises QuitRequested if one asks to quit."""
     if any(event.type == pygame.QUIT for event in pygame.event.get()):
         raise QuitRequested
 
 
-def wait(seconds):
+def wait(seconds: float) -> None:
     """Sleeps while still reacting to quit events."""
     end = time.monotonic() + seconds
     while True:
@@ -36,7 +37,7 @@ def wait(seconds):
         time.sleep(min(QUIT_POLL_INTERVAL, remaining))
 
 
-def internet_on(domain):
+def internet_on(domain: str) -> bool:
     try:
         with request.urlopen(domain, timeout=ONLINE_CHECK_TIMEOUT):
             return True
@@ -49,7 +50,7 @@ def internet_on(domain):
         return False
 
 
-def wrap_text(font, text, width):
+def wrap_text(font: pygame.font.Font, text: str, width: int) -> list[str]:
     """Splits text into lines which fit the width, breaking long words if needed."""
     lines = [""]
     for word in text.split():
@@ -66,7 +67,9 @@ def wrap_text(font, text, width):
     return lines
 
 
-def show_message(screen, font, options, message):
+def show_message(
+    screen: pygame.Surface, font: pygame.font.Font, options: dict[str, Any], message: str
+) -> None:
     check_quit()
     screen.fill("black")
     lines = wrap_text(font, message[:MESSAGE_MAX_LENGTH], options["width"] - 2 * MESSAGE_MARGIN)
@@ -80,12 +83,16 @@ def show_message(screen, font, options, message):
     pygame.display.flip()
 
 
-def handle_error(screen, font, options, e):
+def handle_error(
+    screen: pygame.Surface, font: pygame.font.Font, options: dict[str, Any], e: Exception
+) -> None:
     print(e)
     show_message(screen, font, options, "Error: " + repr(e))
 
 
-def display_image(screen, options, image_source, label):
+def display_image(
+    screen: pygame.Surface, options: dict[str, Any], image_source: str | IO[bytes], label: str
+) -> None:
     check_quit()
     screen.fill("black")
     img = load_image_with_orientation(image_source, (options["width"], options["height"]))

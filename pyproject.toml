@@ -35,11 +35,23 @@ dev = [
     "pytest>=9.2.0",
     "pytest-mock>=3.17.0",
     "ruff>=0.17.8",
+    "mypy>=2.5.0",
 ]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+
+[tool.mypy]
+files = ["digital_frame"]
+python_version = "3.11"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# webdavclient3 ships no type information
+module = "webdav3.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

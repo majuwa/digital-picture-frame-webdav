@@ -14,6 +14,8 @@ Always use the project virtual environment. Install the package first, then use 
 ```bash
 .venv/bin/pytest
 .venv/bin/ruff check digital_frame/ tests/
+.venv/bin/ruff format --check digital_frame/ tests/
+.venv/bin/mypy
 ```
 
 ## Architecture

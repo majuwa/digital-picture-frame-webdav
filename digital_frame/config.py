@@ -1,7 +1,8 @@
 import json
+from typing import Any
 
 
-def load_config(file_path):
+def load_config(file_path: str) -> dict[str, Any] | None:
     try:
         with open(file_path, "r") as file:
             return json.load(file)
