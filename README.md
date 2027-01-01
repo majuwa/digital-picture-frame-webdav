@@ -17,23 +17,61 @@ Python 3.11 or newer is required. The pinned packages and versions are listed in
 # Install OS dependencies (Debian/Raspberry Pi OS)
 sudo apt install libsdl2-2.0-0 libsdl2-ttf-2.0-0
 
-# Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate
+# Create .venv and install the locked dependencies
+uv sync --locked --no-dev
+```
 
-# Install the package
-pip install -e .
+This requires [uv](https://docs.astral.sh/uv/getting-started/installation/). To install with pip instead:
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -e .
 ```
 
 ## Usage
 
+Copy `config.example.json` to `config.json`, adjust it, then start the slideshow:
+
 ```bash
-digital-frame [path/to/config.json]
+uv run --locked --no-dev digital-frame [path/to/config.json]
 ```
 
-The config path defaults to `config.json` in the current working directory. Copy `config.example.json` as a starting point.
+Without uv, run `.venv/bin/digital-frame [path/to/config.json]`. The config path defaults to `config.json` in the current working directory.
 
 The program exits on `SIGTERM` (e.g. `systemctl stop`) or when its window is closed.
+
+### Start on boot
+
+Create `/etc/systemd/system/digital-frame.service`, adjusting the user and paths:
+
+```ini
+[Unit]
+Description=Digital picture frame
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pi
+SupplementaryGroups=video render input
+WorkingDirectory=/home/pi/picture_frame
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/pi/picture_frame/.venv/bin/digital-frame config.json
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The service runs the installed command directly, so uv is not needed at boot. With the `usb_mount` source, remove the `User` line unless the stick is already mounted, because mounting requires root.
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now digital-frame
+
+# Show the logs
+journalctl -u digital-frame -f
+```
 
 ## Configuration
 
