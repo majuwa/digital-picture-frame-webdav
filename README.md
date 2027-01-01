@@ -9,7 +9,7 @@ A Python script that displays images on a screen in a continuous slideshow. It s
 * *Pillow* - for EXIF-based image rotation
 * *webdavclient3* - to download images from a WebDAV server (only needed for the `webdav` source)
 
-The concrete packages and versions are listed in the `requirements.txt`.
+Python 3.11 or newer is required. The pinned packages and versions are listed in `pyproject.toml`.
 
 ## Installation
 
@@ -31,9 +31,9 @@ pip install -e .
 digital-frame [path/to/config.json]
 ```
 
-The config path defaults to `config.json` in the current directory. Copy `config.example.json` as a starting point.
+The config path defaults to `config.json` in the current working directory. Copy `config.example.json` as a starting point.
 
-The config path defaults to `config.json` in the current working directory if not provided.
+The program exits on `SIGTERM` (e.g. `systemctl stop`) or when its window is closed.
 
 ## Configuration
 
@@ -49,7 +49,7 @@ The image source and display settings are configured via a JSON file. The `sourc
     "webdav_password": "password",
     "webdav_timeout":  60,
     "cache_dir": "~/.cache/digital-frame",
-    "online_check_address": "live-address-to-check",
+    "online_check_address": "http://192.168.178.1",
     "image_duration": 30,
     "width": 1024,
     "height": 600
@@ -88,12 +88,12 @@ With `cache_dir` set, downloaded images are kept in that folder. If the server i
 | **Field** | **Description** |
 |---|---|
 | `source` | Image source: `webdav`, `local_folder`, or `usb_mount` |
-| `webdav_hostname` | Full URL to the WebDAV folder |
+| `webdav_hostname` | Full URL to the WebDAV folder. Spaces and `@` in the path may be written as they are or percent-encoded (`%20`, `%40`) |
 | `webdav_login` | WebDAV username |
 | `webdav_password` | WebDAV password |
 | `webdav_timeout` | Timeout in seconds for the WebDAV connection |
 | `cache_dir` | Folder to cache WebDAV images in (optional, `webdav` source) |
-| `online_check_address` | URL polled until reachable before starting; skipped if cached images exist (optional) |
+| `online_check_address` | Full URL including `http://` or `https://`, polled until the host answers before starting; skipped if cached images exist (optional) |
 | `image_folder` | Path to the local image folder (`local_folder` source) |
 | `usb_device` | Device path of the USB stick, e.g. `/dev/sda1` (`usb_mount` source) |
 | `usb_mount_point` | Mount point for the USB stick (`usb_mount` source) |

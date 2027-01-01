@@ -1,0 +1,12 @@
+{
+    "source": "webdav",
+    "webdav_hostname": "https://your-nextcloud/remote.php/dav/files/user/diashow",
+    "webdav_login":    "user",
+    "webdav_password": "<your-password>",
+    "webdav_timeout":  60,
+    "cache_dir": "~/.cache/digital-frame",
+    "online_check_address": "http://192.168.178.1",
+    "image_duration": 30,
+    "width": 1024,
+    "height": 600
+}
