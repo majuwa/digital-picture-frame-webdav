@@ -23,7 +23,7 @@ dependencies = [
     "charset-normalizer==3.5.3",
     "idna==3.22",
     "lxml==6.2.1",
-    "python-dateutil==2.9.0.post0",
+    "python-dateutil==4.0.0",
     "urllib3==2.8.1",
 ]
 
