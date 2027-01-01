@@ -13,16 +13,25 @@ The concrete packages and versions are listed in the `requirements.txt`.
 
 ## Installation
 
-* Install the Python dependencies, e.g. using `requirements.txt` and pip
-* Install the OS dependencies:
-    * Pygame uses SDL2 to write images into the buffer
-    * SDL2 needs to be installed, e.g. for Debian: `sudo apt install libsdl2-2.0-0 libsdl2-ttf-2.0-0`
+```bash
+# Install OS dependencies (Debian/Raspberry Pi OS)
+sudo apt install libsdl2-2.0-0 libsdl2-ttf-2.0-0
+
+# Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# Install the package
+pip install -e .
+```
 
 ## Usage
 
 ```bash
-python digital_frame.py [path/to/config.json]
+digital-frame [path/to/config.json]
 ```
+
+The config path defaults to `config.json` in the current directory. Copy `config.example.json` as a starting point.
 
 The config path defaults to `config.json` in the current working directory if not provided.
 
@@ -39,12 +48,15 @@ The image source and display settings are configured via a JSON file. The `sourc
     "webdav_login":    "user",
     "webdav_password": "password",
     "webdav_timeout":  60,
+    "cache_dir": "~/.cache/digital-frame",
     "online_check_address": "live-address-to-check",
     "image_duration": 30,
     "width": 1024,
     "height": 600
 }
 ```
+
+With `cache_dir` set, downloaded images are kept in that folder. If the server is unreachable, the slideshow continues with the cached images, also after a reboot. Only new or changed images are downloaded, and images deleted on the server are removed from the cache. The cache needs as much disk space as the images on the server.
 
 ### Local Folder
 
@@ -80,7 +92,8 @@ The image source and display settings are configured via a JSON file. The `sourc
 | `webdav_login` | WebDAV username |
 | `webdav_password` | WebDAV password |
 | `webdav_timeout` | Timeout in seconds for the WebDAV connection |
-| `online_check_address` | URL polled until reachable before starting (optional) |
+| `cache_dir` | Folder to cache WebDAV images in (optional, `webdav` source) |
+| `online_check_address` | URL polled until reachable before starting; skipped if cached images exist (optional) |
 | `image_folder` | Path to the local image folder (`local_folder` source) |
 | `usb_device` | Device path of the USB stick, e.g. `/dev/sda1` (`usb_mount` source) |
 | `usb_mount_point` | Mount point for the USB stick (`usb_mount` source) |

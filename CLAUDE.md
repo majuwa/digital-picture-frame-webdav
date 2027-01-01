@@ -4,9 +4,16 @@
 Digital picture frame — displays images in a slideshow via Pygame. Runs on a Raspberry Pi Zero 2W. Single entry point: `digital_frame.py`.
 
 ## Running
-Always use the project virtual environment:
+Always use the project virtual environment. Install the package first, then use the entry point:
 ```bash
-.venv/bin/python digital_frame.py [config.json]
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/digital-frame [config.json]
+```
+
+## Testing & Lint
+```bash
+.venv/bin/pytest
+.venv/bin/ruff check digital_frame/ tests/
 ```
 
 ## Image Sources
