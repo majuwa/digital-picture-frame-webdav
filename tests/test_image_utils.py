@@ -11,7 +11,10 @@ from digital_frame.image_utils import (
 
 # --- is_image_file ---
 
-@pytest.mark.parametrize("filename", ["photo.jpg", "photo.JPG", "photo.jpeg", "photo.JPEG", "photo.png", "photo.PNG"])
+
+@pytest.mark.parametrize(
+    "filename", ["photo.jpg", "photo.JPG", "photo.jpeg", "photo.JPEG", "photo.png", "photo.PNG"]
+)
 def test_is_image_file_valid(filename):
     assert is_image_file(filename) is True
 
@@ -22,6 +25,7 @@ def test_is_image_file_invalid(filename):
 
 
 # --- aspect_scale ---
+
 
 def make_img(w, h):
     img = MagicMock()
@@ -68,6 +72,7 @@ def test_aspect_scale_portrait_overflows_width():
 
 
 # --- load_image_with_orientation ---
+
 
 def test_load_reduces_rotated_photo_to_screen(tmp_path):
     exif = Image.Exif()

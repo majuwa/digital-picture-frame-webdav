@@ -53,6 +53,7 @@ class UsbMountSource:
             print("Device already mounted, skipping")
             return
         import subprocess
+
         print(f"Mounting {self.device_path} to {self.mount_point}")
         subprocess.run(["mount", self.device_path, self.mount_point], check=True)
 

@@ -12,8 +12,14 @@ from digital_frame.sources import (
 
 # --- create_source factory ---
 
+
 def test_create_source_webdav():
-    options = {"source": "webdav", "webdav_hostname": "https://example.com", "webdav_login": "u", "webdav_password": "p"}
+    options = {
+        "source": "webdav",
+        "webdav_hostname": "https://example.com",
+        "webdav_login": "u",
+        "webdav_password": "p",
+    }
     assert isinstance(create_source(options), WebDavSource)
 
 
@@ -33,6 +39,7 @@ def test_create_source_default_is_local_folder():
 
 
 # --- LocalFolderSource.iter_images ---
+
 
 def test_local_folder_yields_only_images(tmp_path):
     (tmp_path / "photo.jpg").write_bytes(b"")
@@ -94,6 +101,7 @@ def test_usb_is_mounted_no_proc_mounts():
 
 # --- WebDavSource ---
 
+
 class FakeClient:
     files: ClassVar[dict] = {}
     offline = False
@@ -106,7 +114,13 @@ class FakeClient:
         if self.offline:
             raise OSError("no connection")
         return [
-            {"path": f"/dav/{name}", "isdir": False, "etag": data.decode(), "modified": None, "size": str(len(data))}
+            {
+                "path": f"/dav/{name}",
+                "isdir": False,
+                "etag": data.decode(),
+                "modified": None,
+                "size": str(len(data)),
+            }
             for name, data in self.files.items()
         ]
 

@@ -32,8 +32,10 @@ def test_display_image_is_centered(tmp_path):
     screen = pygame.Surface((400, 300))
     screen.fill("red")
     options = {"width": 400, "height": 300, "image_duration": 0}
-    with patch("digital_frame.display.pygame.event.get", return_value=[]), \
-            patch("digital_frame.display.pygame.display.flip"):
+    with (
+        patch("digital_frame.display.pygame.event.get", return_value=[]),
+        patch("digital_frame.display.pygame.display.flip"),
+    ):
         display_image(screen, options, str(path), "photo.png")
     assert screen.get_at((0, 0)) == pygame.Color("black")
     white = [x for x in range(400) if screen.get_at((x, 150)) == pygame.Color("white")]
