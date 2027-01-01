@@ -4,6 +4,18 @@ A Python script that displays images on a screen in a continuous slideshow. It s
 
 **Attention:** The script is a bit rough and makes many assumptions. For my use case it works, but there is no guarantee. Use with caution.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    config["config.json"] --> main["main.py<br>slideshow loop"]
+    main -->|create_source| sources["sources.py<br>WebDAV / local folder / USB"]
+    sources -->|"(source, label)"| main
+    main -->|display_image| display["display.py<br>screen, messages, quit"]
+    display --> images["image_utils.py<br>load, rotate, scale"]
+    sources <-.->|cache_dir| cache[("image cache")]
+```
+
 ## Requirements
 * *Pygame* - to display the images
 * *Pillow* - for EXIF-based image rotation
